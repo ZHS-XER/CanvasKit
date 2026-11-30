@@ -129,3 +129,26 @@ def test_destination_flat_with_collisions(tmp_path):
     # A file the user keeps elsewhere gets a fresh copy in slides.
     m.mark_local(cf(5, "d.pdf"), tmp_path / "2025" / "d.pdf")
     assert destination(cf(5, "d.pdf"), slides, m, set()) == slides / "d.pdf"
+
+
+def test_explicit_id_redownloads_when_recorded_copy_is_gone(tmp_path):
+    from canvaskit.cli import _download_states
+
+    slides = tmp_path / "slides"
+    slides.mkdir()
+    m = Manifest(1, state_dir=tmp_path / "state")
+    kept, moved = cf(id=1, name="a.pdf"), cf(id=2, name="b.pdf")
+    (slides / "a.pdf").write_bytes(b"x" * 10)
+    m.mark_downloaded(kept, slides / "a.pdf")
+    m.mark_downloaded(moved, slides / "b.pdf")  # recorded, but no longer on disk
+    states = [m.state(kept), m.state(moved)]
+    assert not states[0].gone() and states[1].gone()
+
+    # Broad selections keep treating moved/renamed files as had.
+    broad = _download_states(None, m, states, slides, dry_run=True, force=False)
+    assert [r["status"] for r in broad] == ["exists", "exists"]
+
+    # Asking by id fetches the missing one again, back to its old place.
+    by_id = _download_states(None, m, states, slides, dry_run=True, force=False, explicit={1, 2})
+    assert {r["id"]: r["status"] for r in by_id} == {1: "exists", 2: "would-download"}
+    assert next(r for r in by_id if r["id"] == 2)["dest"] == str(slides / "b.pdf")

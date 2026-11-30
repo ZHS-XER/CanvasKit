@@ -503,7 +503,9 @@ def files(
 
 
 def _download_states(c: CanvasClient, manifest: Manifest, chosen: list[FileState], target: Path,
-                     dry_run: bool, force: bool) -> list[dict[str, Any]]:
+                     dry_run: bool, force: bool, explicit: set[int] = frozenset()) -> list[dict[str, Any]]:
+    """Files asked for by id are fetched again when their recorded copy is gone; broader
+    selections (--all, --new, -m) still skip them so moved or renamed files stay put."""
     results: list[dict[str, Any]] = []
     taken: set[str] = set()
     plan: list[tuple[FileState, Path]] = []
@@ -511,7 +513,7 @@ def _download_states(c: CanvasClient, manifest: Manifest, chosen: list[FileState
         entry = s.to_dict()
         if s.status == "locked":
             results.append({**entry, "status": "locked"})
-        elif s.status in ("downloaded", "local") and not force:
+        elif s.status in ("downloaded", "local") and not force and not (s.file.id in explicit and s.gone()):
             results.append({**entry, "status": "exists"})
         else:
             dest = destination(s.file, target, manifest, taken)
@@ -576,7 +578,7 @@ def download(
             chosen = [s for s in chosen if s.file.id in recent or s.status == "updated"]
         chosen = _filter_states(chosen, match, since)
         err.print(f"[dim]{escape(crs.name)} (course {crs.id}) → {escape(str(target))}[/dim]")
-        results = _download_states(c, manifest, chosen, target, dry_run, force)
+        results = _download_states(c, manifest, chosen, target, dry_run, force, set(file_ids or ()))
         if not dry_run:
             manifest.save()
     if as_json:

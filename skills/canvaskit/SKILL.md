@@ -72,7 +72,7 @@ canvaskit download 高数 --all --dry-run --json   # 所有还没有的；可能
 
 - `download` 必须用 `--id` / `--new` / `-m` / `--since` / `--all` 指定文件。
 - 文件平铺下载到 slides 文件夹；重名时文件名后加 ` (id)`，不会覆盖用户自己的文件。
-- 按 Canvas 文件 id 记录下载过的文件（`~/.config/canvaskit/state/`），用户挪走或改名后不会重复下载。
+- 按 Canvas 文件 id 记录下载过的文件（`~/.config/canvaskit/state/`），用户挪走或改名后 `--all` / `--new` / `-m` 不会重复下载；用 `--id` 指定时，如果记录的路径已经没有文件，会重新下载，不用加 `--force`。
 - `files` 的 `status`：`new` 新 / `pending` 列出过但没下载 / `downloaded` 已下载 / `local` 本地已有 / `updated` 有更新 / `locked` 老师还没开放。
 - `download` 的 `status`：`downloaded` / `exists` / `locked` / `error` / `would-download`。
 

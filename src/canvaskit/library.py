@@ -39,6 +39,10 @@ class FileState:
     def to_dict(self) -> dict[str, Any]:
         return {**self.file.to_dict(), "status": self.status, "path": self.path}
 
+    def gone(self) -> bool:
+        """Recorded as had, but nothing is at the recorded path any more (moved, renamed or deleted)."""
+        return self.status in HAVE and not (self.path and Path(self.path).is_file())
+
 
 class Manifest:
     def __init__(self, course_id: int, state_dir: Path | None = None):
