@@ -12,7 +12,7 @@ CanvasKit 是面向 Agent（如 Claude Code）的上海交通大学 Canvas（`oc
 
 仅需 Canvas 访问令牌（Token），无需 jAccount 登录。
 
-https://github.com/user-attachments/assets/bbfc3f86-1d41-4eaf-b4b8-795b29e23b0c
+https://github.com/user-attachments/assets/375fd9f3-a5e3-40b6-b496-b3d4e757f3ad
 
 ## 快速开始
 
